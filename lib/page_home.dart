@@ -33,7 +33,7 @@ class _MyHomePageState extends State<MyHomePage> {
       if (kIsWeb) {
         final bytes = await picked.readAsBytes();
         await Supabase.instance.client.storage
-            .from('bucket_images')
+            .from('bucket_image')
             .uploadBinary(
               filePath,
               bytes,
@@ -42,12 +42,12 @@ class _MyHomePageState extends State<MyHomePage> {
       } else {
         final file = File(picked.path);
         await Supabase.instance.client.storage
-            .from('bucket_images')
+            .from('bucket_image')
             .upload(filePath, file);
       }
 
       final publicUrl = Supabase.instance.client.storage
-          .from('Bucket_images')
+          .from('bucket_image')
           .getPublicUrl(filePath);
 
       setState(() {
@@ -72,9 +72,38 @@ class _MyHomePageState extends State<MyHomePage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Supabase Upload Image'),
+        centerTitle:  true,
       ),
-      body: const Center(
-        child: Text('Page Home'),
+      body: Center(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            if (_isUploading) const LinearProgressIndicator(),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: _isUploading ? null : _pickAndUploadToPublicBucket,
+              child: const Text('Pilih & Upload Gambar'),
+            ),
+            const SizedBox(height: 24),
+            if (_publicImageUrl != null) ...[
+              const Text(
+                'Gambar dari Public URL:',
+                textAlign: TextAlign.center,),
+              const SizedBox(height: 8),
+              Expanded(child: Image.network(
+                _publicImageUrl!,
+                alignment: Alignment.center,)),
+              const SizedBox(height: 8),
+              SelectableText(
+                _publicImageUrl!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 12),
+              ),
+            ],
+          ],
+        ),
+       ),
       ),
     );
   }
